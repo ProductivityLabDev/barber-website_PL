@@ -1,38 +1,67 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  services,
+  barbers,
+  testimonials,
+  appointments,
+  type InsertService,
+  type InsertBarber,
+  type InsertAppointment,
+  type InsertTestimonial,
+  type Service,
+  type Barber,
+  type Testimonial,
+  type Appointment
+} from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getServices(): Promise<Service[]>;
+  getBarbers(): Promise<Barber[]>;
+  getTestimonials(): Promise<Testimonial[]>;
+  createAppointment(appointment: InsertAppointment): Promise<Appointment>;
+  createService(service: InsertService): Promise<Service>;
+  createBarber(barber: InsertBarber): Promise<Barber>;
+  createTestimonial(testimonial: InsertTestimonial): Promise<Testimonial>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getServices(): Promise<Service[]> {
+    return await db.select().from(services);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getBarbers(): Promise<Barber[]> {
+    return await db.select().from(barbers);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getTestimonials(): Promise<Testimonial[]> {
+    return await db.select().from(testimonials);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createAppointment(insertAppointment: InsertAppointment): Promise<Appointment> {
+    const [appointment] = await db
+      .insert(appointments)
+      .values(insertAppointment)
+      .returning();
+    return appointment;
+  }
+
+  async createService(insertService: InsertService): Promise<Service> {
+    const [service] = await db.insert(services).values(insertService).returning();
+    return service;
+  }
+
+  async createBarber(insertBarber: InsertBarber): Promise<Barber> {
+    const [barber] = await db.insert(barbers).values(insertBarber).returning();
+    return barber;
+  }
+
+  async createTestimonial(insertTestimonial: InsertTestimonial): Promise<Testimonial> {
+    const [testimonial] = await db
+      .insert(testimonials)
+      .values(insertTestimonial)
+      .returning();
+    return testimonial;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
