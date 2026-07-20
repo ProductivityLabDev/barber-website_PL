@@ -1,5 +1,11 @@
-import { z } from 'zod';
-import { insertAppointmentSchema, services, barbers, testimonials, appointments } from './schema';
+import { z } from "zod";
+import {
+  insertAppointmentSchema,
+  services,
+  barbers,
+  testimonials,
+  appointments,
+} from "./schema";
 
 export const errorSchemas = {
   validation: z.object({
@@ -17,8 +23,8 @@ export const errorSchemas = {
 export const api = {
   services: {
     list: {
-      method: 'GET' as const,
-      path: '/api/services' as const,
+      method: "GET" as const,
+      path: "/api/services" as const,
       responses: {
         200: z.array(z.custom<typeof services.$inferSelect>()),
       },
@@ -26,8 +32,8 @@ export const api = {
   },
   barbers: {
     list: {
-      method: 'GET' as const,
-      path: '/api/barbers' as const,
+      method: "GET" as const,
+      path: "/api/barbers" as const,
       responses: {
         200: z.array(z.custom<typeof barbers.$inferSelect>()),
       },
@@ -35,8 +41,8 @@ export const api = {
   },
   testimonials: {
     list: {
-      method: 'GET' as const,
-      path: '/api/testimonials' as const,
+      method: "GET" as const,
+      path: "/api/testimonials" as const,
       responses: {
         200: z.array(z.custom<typeof testimonials.$inferSelect>()),
       },
@@ -44,8 +50,8 @@ export const api = {
   },
   appointments: {
     create: {
-      method: 'POST' as const,
-      path: '/api/appointments' as const,
+      method: "POST" as const,
+      path: "/api/appointments" as const,
       input: insertAppointmentSchema,
       responses: {
         201: z.custom<typeof appointments.$inferSelect>(),
@@ -55,7 +61,10 @@ export const api = {
   },
 };
 
-export function buildUrl(path: string, params?: Record<string, string | number>): string {
+export function buildUrl(
+  path: string,
+  params?: Record<string, string | number>,
+): string {
   let url = path;
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type InsertAppointment } from "@shared/routes";
+import { api } from "@shared/routes";
+import type { InsertAppointment } from "@shared/schema";
 
 // ============================================
 // SERVICES
